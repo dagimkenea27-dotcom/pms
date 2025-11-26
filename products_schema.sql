@@ -1,0 +1,23 @@
+CREATE TABLE in_house_products (
+    id SERIAL PRIMARY KEY,
+    sl INTEGER NOT NULL,
+    product_image VARCHAR(255),
+    image_url VARCHAR(500),
+    product_name VARCHAR(255) NOT NULL,
+    product_sku VARCHAR(100) UNIQUE NOT NULL,
+    description TEXT,
+    category_name VARCHAR(100),
+    sub_category_name VARCHAR(100),
+    sub_sub_category_name VARCHAR(100),
+    brand VARCHAR(100),
+    product_type VARCHAR(100),
+    price DECIMAL(10,2) NOT NULL,
+    tax DECIMAL(5,2) DEFAULT 0,
+    discount DECIMAL(10,2) DEFAULT 0,
+    discount_type VARCHAR(50),
+    rating DECIMAL(3,2) CHECK (rating >= 0 AND rating <= 5),
+    product_tags TEXT,
+    status VARCHAR(50) DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
