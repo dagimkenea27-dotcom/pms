@@ -3,7 +3,7 @@ require_once 'config/db.php';
 
 $id = $_GET['id'] ?? null;
 if (!$id) {
-    header("Location: index.php");
+    header("Location: products.php");
     exit;
 }
 
@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $sql = "UPDATE in_house_products SET 
             product_name = :product_name,
+            stock_quantity = :stock_quantity,
             product_sku = :product_sku,
             category_name = :category_name,
             brand = :brand,
@@ -52,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
             ':product_name' => $_POST['product_name'],
+            ':stock_quantity' => $_POST['stock_quantity'],
             ':product_sku' => $_POST['product_sku'],
             ':category_name' => $_POST['category_name'],
             ':brand' => $_POST['brand'],
@@ -76,7 +78,7 @@ include 'includes/header.php';
 
 <div class="d-flex justify-content-between align-items-center mb-4" style="margin-bottom: 1.5rem;">
     <h1>Edit Product</h1>
-    <a href="index.php" class="btn btn-secondary">Back to List</a>
+    <a href="products.php" class="btn btn-secondary">Back to List</a>
 </div>
 
 <?php if ($message): ?>
@@ -130,6 +132,11 @@ include 'includes/header.php';
             <div class="form-group">
                 <label for="sl">Stock Level (SL) *</label>
                 <input type="number" id="sl" name="sl" value="<?= htmlspecialchars($product['sl']) ?>" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="stock_quantity">Stock Quantity *</label>
+                <input type="number" id="stock_quantity" name="stock_quantity" value="<?= htmlspecialchars($product['stock_quantity']) ?>" required>
             </div>
             
             <div class="form-group">

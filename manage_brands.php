@@ -1,6 +1,5 @@
 <?php
 require_once 'config/db.php';
-include 'includes/header.php';
 
 $message = '';
 
@@ -33,10 +32,24 @@ if (isset($_GET['delete'])) {
 
 // Fetch Brands
 $brands = $pdo->query("SELECT * FROM brands ORDER BY name")->fetchAll();
+
+// Get statistics
+$total_brands_stmt = $pdo->query("SELECT COUNT(*) FROM brands");
+$total_brands = $total_brands_stmt->fetchColumn();
+
+include 'includes/header.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4" style="margin-bottom: 1.5rem;">
     <h1>Manage Brands</h1>
+</div>
+
+<!-- Summary Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div class="card" style="border-left: 4px solid var(--primary-color);">
+        <h3 style="font-size: 0.875rem; color: var(--secondary-color); text-transform: uppercase;">Total Brands</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--text-color); margin: 0;"><?= $total_brands ?></p>
+    </div>
 </div>
 
 <?php if ($message): ?>
@@ -61,24 +74,30 @@ $brands = $pdo->query("SELECT * FROM brands ORDER BY name")->fetchAll();
     <!-- List -->
     <div class="card">
         <h3>Existing Brands</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th style="width: 100px;">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($brands as $brand): ?>
+        <?php if (count($brands) > 0): ?>
+            <table>
+                <thead>
                     <tr>
-                        <td><?= htmlspecialchars($brand['name']) ?></td>
-                        <td>
-                            <a href="?delete=<?= $brand['id'] ?>" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="return confirm('Are you sure?')">Delete</a>
-                        </td>
+                        <th>Name</th>
+                        <th style="width: 100px;">Action</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($brands as $brand): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($brand['name']) ?></td>
+                            <td>
+                                <a href="?delete=<?= $brand['id'] ?>" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="return confirm('Are you sure?')">Delete</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php else: ?>
+            <div style="text-align: center; padding: 2rem; color: var(--secondary-color);">
+                <p>No brands found. Add your first brand using the form.</p>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 

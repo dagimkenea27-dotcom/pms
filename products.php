@@ -49,6 +49,19 @@ $products = $stmt->fetchAll();
 $category_stmt = $pdo->query("SELECT DISTINCT category_name FROM in_house_products WHERE category_name IS NOT NULL ORDER BY category_name");
 $categories = $category_stmt->fetchAll();
 
+// Get statistics for summary cards
+$total_products_stmt = $pdo->query("SELECT COUNT(*) FROM in_house_products");
+$total_products = $total_products_stmt->fetchColumn();
+
+$active_products_stmt = $pdo->query("SELECT COUNT(*) FROM in_house_products WHERE status = 'active'");
+$active_products = $active_products_stmt->fetchColumn();
+
+$out_of_stock_stmt = $pdo->query("SELECT COUNT(*) FROM in_house_products WHERE stock_quantity = 0");
+$out_of_stock = $out_of_stock_stmt->fetchColumn();
+
+$low_stock_stmt = $pdo->query("SELECT COUNT(*) FROM in_house_products WHERE stock_quantity > 0 AND stock_quantity <= 10");
+$low_stock = $low_stock_stmt->fetchColumn();
+
 include 'includes/header.php';
 ?>
 
@@ -58,6 +71,29 @@ include 'includes/header.php';
         <a href="export_products.php" class="btn btn-secondary">Export CSV</a>
         <a href="import_products.php" class="btn btn-secondary">Import CSV</a>
         <a href="create_product.php" class="btn btn-primary">Add New Product</a>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div class="card" style="border-left: 4px solid var(--primary-color);">
+        <h3 style="font-size: 0.875rem; color: var(--secondary-color); text-transform: uppercase;">Total Products</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--text-color); margin: 0;"><?= $total_products ?></p>
+    </div>
+    
+    <div class="card" style="border-left: 4px solid var(--success-color);">
+        <h3 style="font-size: 0.875rem; color: var(--secondary-color); text-transform: uppercase;">Active Products</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--success-color); margin: 0;"><?= $active_products ?></p>
+    </div>
+    
+    <div class="card" style="border-left: 4px solid var(--warning-color);">
+        <h3 style="font-size: 0.875rem; color: var(--secondary-color); text-transform: uppercase;">Low Stock</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--warning-color); margin: 0;"><?= $low_stock ?></p>
+    </div>
+    
+    <div class="card" style="border-left: 4px solid var(--danger-color);">
+        <h3 style="font-size: 0.875rem; color: var(--secondary-color); text-transform: uppercase;">Out of Stock</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--danger-color); margin: 0;"><?= $out_of_stock ?></p>
     </div>
 </div>
 
@@ -411,6 +447,7 @@ include 'includes/header.php';
         gap: 0.25rem;
     }
 }
+
 </style>
 
 <?php include 'includes/footer.php'; ?>

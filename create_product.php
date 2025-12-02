@@ -21,14 +21,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $sql = "INSERT INTO in_house_products (
-            product_name, product_sku, category_name, brand, price, sl, description, image_url, product_image, status
+            product_name, stock_quantity, product_sku, category_name, brand, price, sl, description, image_url, product_image, status
         ) VALUES (
-            :product_name, :product_sku, :category_name, :brand, :price, :sl, :description, :image_url, :product_image, :status
+            :product_name, :stock_quantity, :product_sku, :category_name, :brand, :price, :sl, :description, :image_url, :product_image, :status
         )";
         
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
             ':product_name' => $_POST['product_name'],
+            ':stock_quantity' => $_POST['stock_quantity'],
             ':product_sku' => $_POST['product_sku'],
             ':category_name' => $_POST['category_name'],
             ':brand' => $_POST['brand'],
@@ -102,6 +103,11 @@ include 'includes/header.php';
             <div class="form-group">
                 <label for="sl">Stock Level (SL) *</label>
                 <input type="number" id="sl" name="sl" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="stock_quantity">Stock Quantity *</label>
+                <input type="number" id="stock_quantity" name="stock_quantity" required>
             </div>
             
             <div class="form-group">

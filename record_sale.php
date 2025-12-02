@@ -4,7 +4,7 @@ require_once 'config/db.php';
 $message = '';
 
 // Fetch active products for dropdown
-$stmt = $pdo->query("SELECT id, product_name, price, sl FROM in_house_products WHERE status = 'active' AND sl > 0");
+$stmt = $pdo->query("SELECT id, product_name, price, stock_quantity FROM in_house_products WHERE status = 'active' AND stock_quantity > 0");
 $products = $stmt->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,13 +14,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $customer_name = $_POST['customer_name'];
         
         // Get current product price and stock
-        $stmt = $pdo->prepare("SELECT price, sl FROM in_house_products WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT price, stock_quantity FROM in_house_products WHERE id = ?");
         $stmt->execute([$product_id]);
         $product = $stmt->fetch();
         
         if ($product) {
-            if ($product['sl'] < $quantity) {
-                throw new Exception("Insufficient stock! Available: " . $product['sl']);
+            if ($product['stock_quantity'] < $quantity) {
+                throw new Exception("Insufficient stock! Available: " . $product['stock_quantity']);
             }
 
             $total_price = $product['price'] * $quantity;
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$product_id, $quantity, $total_price, $customer_name]);
 
             // Update stock
-            $updateSql = "UPDATE in_house_products SET sl = sl - ? WHERE id = ?";
+            $updateSql = "UPDATE in_house_products SET stock_quantity = stock_quantity - ? WHERE id = ?";
             $updateStmt = $pdo->prepare($updateSql);
             $updateStmt->execute([$quantity, $product_id]);
 
